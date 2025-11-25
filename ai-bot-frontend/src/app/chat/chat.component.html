@@ -1,0 +1,140 @@
+<div class="page">
+  <div class="chat-card">
+    <!-- STEP 1: Ask for user name -->
+    <ng-container *ngIf="!hasName; else afterName">
+      <header class="chat-header">
+        <div>
+          <h1 class="chat-title">Welcome to Arjun Codilla Chatbot</h1>
+          <p class="chat-subtitle">
+            Please enter your name to continue.
+          </p>
+        </div>
+      </header>
+
+      <form (ngSubmit)="onSubmitName()" class="input-row">
+        <input
+          type="text"
+          [(ngModel)]="nameInput"
+          name="nameInput"
+          placeholder="Your name"
+          autocomplete="off"
+          class="text-input"
+        />
+        <button type="submit" class="send-button">
+          Continue
+        </button>
+      </form>
+
+      <div *ngIf="authError" class="error-text" style="margin-top: 8px;">
+        {{ authError }}
+      </div>
+    </ng-container>
+
+    <!-- STEP 2 or 3 -->
+    <ng-template #afterName>
+      <!-- STEP 2: Magic word gate -->
+      <ng-container *ngIf="!isAuthorized; else chatStep">
+        <header class="chat-header">
+          <div>
+            <h1 class="chat-title">Hi, {{ username }} 👋</h1>
+            <p class="chat-subtitle">
+              Enter the magic word to unlock the chatbot.
+            </p>
+          </div>
+        </header>
+
+        <form (ngSubmit)="onSubmitMagicWord()" class="input-row">
+          <input
+            type="password"
+            [(ngModel)]="magicWordInput"
+            name="magicWordInput"
+            placeholder="Magic word"
+            autocomplete="off"
+            class="text-input"
+          />
+          <button type="submit" class="send-button">
+            Unlock
+          </button>
+        </form>
+
+        <div *ngIf="authError" class="error-text" style="margin-top: 8px;">
+          {{ authError }}
+        </div>
+      </ng-container>
+
+      <!-- STEP 3: Chat UI -->
+      <ng-template #chatStep>
+        <!-- Header -->
+        <header class="chat-header">
+          <div>
+            <h1 class="chat-title">Arjun Codilla Chatbot</h1>
+            <p class="chat-subtitle">
+              Chatting with {{ username }}
+            </p>
+          </div>
+          <div class="status-pill">
+            <span class="status-dot"></span>
+            <span>Online</span>
+          </div>
+        </header>
+
+        <!-- Messages -->
+        <main class="messages" #messagesContainer>
+          <div
+            *ngFor="let msg of messages; let i = index; trackBy: trackByIndex"
+            class="message-row"
+            [ngClass]="{
+              'message-row-user': msg.role === 'user',
+              'message-row-assistant': msg.role === 'assistant',
+              'message-row-system': msg.role === 'system'
+            }"
+          >
+            <div class="message-bubble">
+              <div class="message-role">
+                {{ msg.role }}
+              </div>
+              <div class="message-content">
+                {{ msg.content }}
+              </div>
+            </div>
+          </div>
+
+          <div *ngIf="messages.length === 0" class="empty-state">
+            Start the conversation by typing a message below.
+          </div>
+        </main>
+
+        <!-- Status/Error -->
+        <div class="info-row">
+          <div *ngIf="loading" class="loading-indicator">
+            <span class="loading-dot"></span>
+            <span>Thinking…</span>
+          </div>
+          <div *ngIf="error" class="error-text">
+            {{ error }}
+          </div>
+        </div>
+
+        <!-- Input -->
+        <form (ngSubmit)="onSend()" class="input-row">
+          <input
+            type="text"
+            [(ngModel)]="userInput"
+            name="userInput"
+            placeholder="Ask me anything..."
+            autocomplete="off"
+            class="text-input"
+          />
+          <button
+            type="submit"
+            [disabled]="loading || !userInput.trim()"
+            class="send-button"
+          >
+            <span *ngIf="!loading">Send</span>
+            <span *ngIf="loading">Sending…</span>
+          </button>
+        </form>
+      </ng-template>
+    </ng-template>
+  </div>
+</div>
